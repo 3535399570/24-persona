@@ -6292,6 +6292,53 @@ var PERSONA_CODEX = {
   var STORAGE_KEY = NS + "de-persona-board-v2";
   var PANELS = ["A"];
 
+  /* ------------------------------------------------ 音效（点卡面 / 切界面） */
+  var SFX_KEY = NS + "de-sfx-v1";
+  var SFX_SRC = "assets/audio/click.mp3";
+  var sfxOn = readSfxOn();
+  var sfxEl = null;
+
+  function readSfxOn() {
+    try {
+      var v = localStorage.getItem(SFX_KEY);
+      if (v === "0") return false;
+      if (v === "1") return true;
+    } catch (e) {}
+    return true;
+  }
+
+  function sfxQuiet() {
+    if (!sfxOn) return true;
+    if (TEST_MODE) return true;
+    if (document.body && document.body.classList.contains("shot")) return true;
+    return false;
+  }
+
+  function playSfx() {
+    if (sfxQuiet()) return;
+    try {
+      if (!sfxEl) {
+        sfxEl = new Audio(SFX_SRC);
+        sfxEl.preload = "auto";
+        sfxEl.volume = 0.55;
+      }
+      sfxEl.currentTime = 0;
+      var p = sfxEl.play();
+      if (p && p.catch) p.catch(function () {});
+      window.__sfxPlays = (window.__sfxPlays || 0) + 1;
+    } catch (e) {}
+  }
+
+  function setSfx(on) {
+    sfxOn = !!on;
+    try { localStorage.setItem(SFX_KEY, sfxOn ? "1" : "0"); } catch (e) {}
+    var b = document.querySelector('[data-action="sfx"]');
+    if (b) {
+      b.classList.toggle("active", sfxOn);
+      b.setAttribute("aria-pressed", sfxOn ? "true" : "false");
+    }
+  }
+
   var state = load() || freshState();
 
   /* ------------------------------------------------ 界面切换（单板 / 双板） */
@@ -6309,6 +6356,7 @@ var PERSONA_CODEX = {
   }
 
   function applyView(v, remember) {
+    if (remember) playSfx();
     view = v === "combo" || v === "lines" || v === "profile" ? v : "panel";
     document.body.dataset.view = view;
     if (boardsEl) boardsEl.dataset.view = view;
@@ -8182,6 +8230,7 @@ var PERSONA_CODEX = {
     card.style.setProperty("--art", 'url("' + img.src + '")');
     /* 单击卡面：翻开这个人格的档案（没写过的人格不弹窗）；双击：标记 / 取消「已选」 */
     art.addEventListener("click", function () {
+      playSfx();
       if (!(PERSONA_CODEX[skill.id] || (loadCodexStore() || {})[skill.id])) return;
       openCodex(skill.id);
     });
@@ -8732,6 +8781,10 @@ var PERSONA_CODEX = {
         navigator.clipboard.writeText(location.href).catch(function () {});
       }
       toast("链接已生成（两张面板都写进地址栏）");
+    } else if (action === "sfx") {
+      setSfx(!sfxOn);
+      toast(sfxOn ? "音效已打开" : "音效已关闭");
+      if (sfxOn) playSfx();
     } else if (action === "shot") {
       document.body.classList.toggle("shot");
       btn.classList.toggle("active");
@@ -11322,6 +11375,13 @@ var PERSONA_CODEX = {
     document.body.classList.add("shot");
     var shotBtn = document.querySelector('[data-action="shot"]');
     if (shotBtn) shotBtn.classList.add("active");
+  }
+
+  // 音效开关的初始状态
+  var sfxBtn = document.querySelector('[data-action="sfx"]');
+  if (sfxBtn) {
+    sfxBtn.classList.toggle("active", sfxOn);
+    sfxBtn.setAttribute("aria-pressed", sfxOn ? "true" : "false");
   }
 
   // 出图 / 自检时关掉所有过渡，避免无头截图抓到过渡中间态
