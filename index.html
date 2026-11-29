@@ -7196,6 +7196,57 @@ var PERSONA_CODEX = {
     return "";
   }
 
+  /* 「其他人格分析」混了五六套体系，这里按标题把它们拆到更细的分类里。
+     自愈式：每次加载都查一次，旧分类空了就删掉，不改动用户后来新建的分类。 */
+  var SPLIT_RULES = [
+    { name: "MBTI 四维", re: /^(指挥官[A-Z]{4}|知觉（P）|判断（J）|情感（F）|思考（T）|直觉（N）|感觉（S）|内倾（I）|外倾（E）)/ },
+    { name: "荣格八维", re: /^(Ni|Ne|Ti|Te|Fi|Fe|Si|Se)\s*[：:]/ },
+    { name: "塔罗·原型", re: /^(塔罗牌|七宗罪)/ },
+    { name: "阵营·政治", re: /^(守序|中立|混乱|平等主义|多元主义|唯物主义|干涉主义)/ },
+    { name: "其他模型", re: /^/ }
+  ];
+
+  function ensureCat(name) {
+    for (var i = 0; i < comboCats.length; i++) if (comboCats[i].name === name) return comboCats[i].id;
+    var id;
+    do { id = catId(); } while (comboCats.some(function (c) { return c.id === id; }));
+    comboCats.push({ id: id, name: name });
+    saveCats();
+    return id;
+  }
+
+  function splitOtherPersonaCat() {
+    var oldId = "";
+    for (var i = 0; i < comboCats.length; i++) {
+      if (comboCats[i].name === "其他人格分析") oldId = comboCats[i].id;
+    }
+    if (!oldId) return;
+    var moved = 0;
+    combos.forEach(function (c) {
+      if (c.cat !== oldId) return;
+      var title = String(c.title || "");
+      var target = "其他模型";
+      for (var k = 0; k < SPLIT_RULES.length; k++) {
+        if (SPLIT_RULES[k].re.test(title)) { target = SPLIT_RULES[k].name; break; }
+      }
+      c.cat = ensureCat(target);
+      moved++;
+    });
+    if (!moved) return;
+    var left = combos.filter(function (c) { return c.cat === oldId; }).length;
+    if (!left) {
+      comboCats = comboCats.filter(function (c) { return c.id !== oldId; });
+      saveCats();
+      if (activeCat === oldId) activeCat = "";
+    }
+    saveCombos();
+    if (window.console && console.info) {
+      console.info("思维阁分类整理：把「其他人格分析」里的 " + moved + " 条按体系拆开了");
+    }
+  }
+
+  splitOtherPersonaCat();
+
   function loadCombos() {
     try {
       var raw = localStorage.getItem(COMBO_KEY);
