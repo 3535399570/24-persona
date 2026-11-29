@@ -11377,8 +11377,21 @@ var PERSONA_CODEX = {
     if (shotBtn) shotBtn.classList.add("active");
   }
 
-  // 音效开关的初始状态
+  // 音效开关的初始状态（打包版没有这个按钮，缺就现造一个插在「截图模式」前面）
   var sfxBtn = document.querySelector('[data-action="sfx"]');
+  if (!sfxBtn) {
+    var shotAnchor = document.querySelector('[data-action="shot"]');
+    sfxBtn = document.createElement("button");
+    sfxBtn.type = "button";
+    sfxBtn.setAttribute("data-action", "sfx");
+    sfxBtn.setAttribute("title", "点人格卡片 / 切换界面时的音效开关");
+    sfxBtn.textContent = "音效";
+    if (shotAnchor && shotAnchor.parentNode) {
+      shotAnchor.parentNode.insertBefore(sfxBtn, shotAnchor);
+    } else {
+      document.body.appendChild(sfxBtn);
+    }
+  }
   if (sfxBtn) {
     sfxBtn.classList.toggle("active", sfxOn);
     sfxBtn.setAttribute("aria-pressed", sfxOn ? "true" : "false");
