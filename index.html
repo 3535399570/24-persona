@@ -10,7 +10,6 @@
 <meta property="og:description" content="24 人格面板 · 人格档案 · 思维阁 · 长篇分析">
 <meta property="og:type" content="website">
 <style>
-
 /* ============================================================
    极乐迪斯科人格体系框架 — 视觉取自《极乐迪斯科》思维阁/技能面板
    ============================================================ */
@@ -3114,6 +3113,22 @@ body.shot .last-edit { display: none; }
   .last-edit { right: 10px; bottom: 32px; font-size: 10px; padding: 3px 8px; }
 }
 
+
+/* 右上角题记（替代合计/最高） */
+.totals.has-motto { display: flex; justify-content: flex-end; align-items: flex-start; }
+body[data-view="combo"] .totals.has-motto { display: flex; }
+.motto {
+  max-width: 430px;
+  margin: 0;
+  text-align: right;
+  font-size: 13.5px;
+  line-height: 1.9;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.5);
+}
+@media (max-width: 900px) {
+  .motto { max-width: 240px; font-size: 11.5px; line-height: 1.8; }
+}
 </style>
 </head>
 <body data-view="panel">
@@ -6198,7 +6213,6 @@ var PERSONA_CODEX = {
 };
 </script>
 <script>
-
 /* ============================================================
    极乐迪斯科人格体系框架 — 双板（A / B）数据与交互
    等级上限 5，A / B 两张 24 项面板并排对照，差异自动标出
@@ -11538,6 +11552,18 @@ var PERSONA_CODEX = {
   if (/[?&]noanim=1\b/.test(location.search)) document.documentElement.classList.add("no-anim");
 
   // 支持 index.html?codex=drama 直接翻开某个人格的档案（方便单独分享一张词条）
+  /* 右上角题记：打包版的 body 是旧快照，这里兜底补上 */
+  (function ensureMotto() {
+    var box = document.querySelector(".totals");
+    if (!box || box.querySelector(".motto")) return;
+    box.className = "totals has-motto";
+    box.innerHTML = "";
+    var p = document.createElement("p");
+    p.className = "motto";
+    p.textContent = "人生总要经历三个阶段：看山是山，看山不是山，看山还是山";
+    box.appendChild(p);
+  })();
+
   var codexParam = /[?&]codex=([a-z-]+)/.exec(location.search);
   /* 出图用：把所有组合卡直接摊成编辑态 */
   if (/[?&]comboedit=1\b/.test(location.search)) {
@@ -11603,8 +11629,6 @@ var PERSONA_CODEX = {
   })();
 
 })();
-
-
 </script>
 </body>
 </html>
